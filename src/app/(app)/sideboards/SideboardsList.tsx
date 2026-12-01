@@ -8,17 +8,21 @@ import { LegendAvatar } from "@/components/ui/legend-avatar";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import type { LegendRow } from "@/lib/db/types";
+import type { LegendRow, SetRow } from "@/lib/db/types";
 
 interface SideboardsListProps {
   legends: LegendRow[];
+  sets: SetRow[];
 }
 
 export default function SideboardsList({
   legends,
+  sets,
 }: SideboardsListProps) {
   const [search, setSearch] = useState("");
+  const [selectedSetId, setSelectedSetId] = useState<string | null>(null);
   const [showFavorites, setShowFavorites] = useState(false);
   const [favoriteIds, setFavoriteIds] = useState<Set<string>>(new Set());
 
@@ -38,8 +42,9 @@ export default function SideboardsList({
 
   const filtered = legends.filter((legend) => {
     const matchesSearch = legend.name.toLowerCase().includes(search.toLowerCase());
+    const matchesSet = !selectedSetId || legend.set_focus_id === selectedSetId;
     const matchesFavorite = !showFavorites || isFavorite(legend.id);
-    return matchesSearch && matchesFavorite;
+    return matchesSearch && matchesSet && matchesFavorite;
   });
 
   const favorites = filtered.filter((l) => isFavorite(l.id));
@@ -56,6 +61,22 @@ export default function SideboardsList({
             onChange={(e) => setSearch(e.target.value)}
             className="w-64"
           />
+          <Select
+            defaultValue=""
+            onValueChange={setSelectedSetId}
+          >
+            <SelectTrigger className="w-48">
+              <SelectValue placeholder="Filtrar por set" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="">Todos los sets</SelectItem>
+              {sets.map((set) => (
+                <SelectItem key={set.id} value={set.id}>
+                  {set.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
           <Button
             variant={showFavorites ? "outline" : "ghost"}
             size="sm"
@@ -113,6 +134,16 @@ export default function SideboardsList({
                           {legend.title ?? legend.name}
                         </span>
                       </Link>
+                      <button
+                        onClick={(e) => {
+                          e.preventDefault();
+                          toggleFavorite(legend.id);
+                        }}
+                        className="absolute top-2 right-2 w-6 h-6 rounded-full bg-white/80 border border-gray-200 hover:bg-yellow-400 hover:text-yellow-900 flex items-center justify-center transition-all"
+                        title={isFavorite(legend.id) ? "Quitar de favoritos" : "Agregar a favoritos"}
+                      >
+                        <StarIcon size={14} className="text-yellow-500" />
+                      </button>
                     </CardContent>
                   </Card>
                 ))}
@@ -165,11 +196,7 @@ export default function SideboardsList({
                         className="absolute top-2 right-2 w-6 h-6 rounded-full bg-white/80 border border-gray-200 hover:bg-yellow-400 hover:text-yellow-900 flex items-center justify-center transition-all"
                         title={isFavorite(legend.id) ? "Quitar de favoritos" : "Agregar a favoritos"}
                       >
-                        {isFavorite(legend.id) ? (
-                          <StarIcon size={14} className="text-yellow-500" />
-                        ) : (
-                          <StarOffIcon size={14} className="text-gray-500" />
-                        )}
+                        <StarOffIcon size={14} className="text-gray-500" />
                       </button>
                     </CardContent>
                   </Card>

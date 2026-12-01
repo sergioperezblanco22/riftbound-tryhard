@@ -106,8 +106,19 @@ export function MatchupMatrix({
           <tbody>
             {rows.map((row) => (
               <tr key={row.key} className="border-b last:border-0">
-                <th className="sticky left-0 z-10 max-w-56 border-r bg-card px-3 py-2 text-left font-medium whitespace-nowrap">
-                  {row.label}
+                <th className="sticky left-0 z-10 max-w-56 border-r bg-card px-3 py-2 text-left font-medium">
+                  <div className="flex flex-col items-center gap-1">
+                    <LegendAvatar
+                      legend={{
+                        name: row.deckName,
+                        image_url: null,
+                      }}
+                      size="sm"
+                    />
+                    <span className="text-[0.55rem] font-medium truncate leading-none">
+                      {row.label}
+                    </span>
+                  </div>
                 </th>
                 {columns.map((legend) => {
                   const cell = row.cells.get(legend.id);

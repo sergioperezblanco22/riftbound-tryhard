@@ -211,6 +211,7 @@ export interface MatchupCell {
   deck_version_id: string;
   version_label: string | null;
   version_number: number;
+  own_legend_id?: string;
   own_legend_name: string | null;
   opponent_legend_id: string;
   opponent_legend_name: string;
