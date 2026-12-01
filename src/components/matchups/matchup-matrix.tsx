@@ -24,6 +24,7 @@ interface MatrixRow {
   key: string;
   label: string;
   deckName: string;
+  ownLegendId: string | null;
   cells: Map<string, MatchupCell>;
 }
 
@@ -44,6 +45,7 @@ export function MatchupMatrix({
         key,
         label: `${cell.deck_name} · ${cell.version_label ?? `V${cell.version_number}`}`,
         deckName: cell.deck_name,
+        ownLegendId: cell.own_legend_id ?? null,
         cells: new Map<string, MatchupCell>(),
       };
       existing.cells.set(cell.opponent_legend_id, cell);
@@ -109,10 +111,12 @@ export function MatchupMatrix({
                 <th className="sticky left-0 z-10 max-w-56 border-r bg-card px-3 py-2 text-left font-medium">
                   <div className="flex flex-col items-center gap-1">
                     <LegendAvatar
-                      legend={{
-                        name: row.deckName,
-                        image_url: null,
-                      }}
+                      legend={
+                        legends.find((l) => l.id === row.ownLegendId) ?? {
+                          name: row.deckName,
+                          image_url: null,
+                        }
+                      }
                       size="sm"
                     />
                     <span className="text-[0.55rem] font-medium truncate leading-none">

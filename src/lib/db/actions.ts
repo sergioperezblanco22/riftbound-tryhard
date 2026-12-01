@@ -606,3 +606,25 @@ export async function getMatchupSideboardNotesServer(
 
   return (data ?? []) as MatchupSideboardNoteRow[];
 }
+
+
+// -----------------------------------------------------------------------------
+// Leyendas favoritas
+// -----------------------------------------------------------------------------
+export async function toggleLegendFavoriteAction(
+  legendId: string,
+  isFavorite: boolean
+): Promise<ActionState> {
+  const supabase = await createServerSupabaseClient();
+  if (!supabase) return { ok: false, error: DEMO_ERROR };
+
+  const { error } = await supabase
+    .from("legends")
+    .update({ is_favorite: isFavorite })
+    .eq("id", legendId);
+
+  if (error) return { ok: false, error: error.message };
+
+  revalidatePath("/sideboards");
+  return { ok: true };
+}

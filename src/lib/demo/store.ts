@@ -283,6 +283,14 @@ export function getDemoStore(): DemoStore {
     active: true,
   }));
 
+  const setByCode = new Map(sets.map((s) => [s.code, s.id]));
+  const deriveSetFocusId = (imageUrl: string | null): string | null => {
+    const m = imageUrl?.match(/\/cards\/([a-z]+)\//);
+    const code = m?.[1]?.toUpperCase();
+    if (!code) return null;
+    return setByCode.get(code) ?? null;
+  };
+
   const legends: LegendRow[] = LEGEND_DEFS.map((l) => ({
     id: l.id,
     code: l.code,
@@ -291,7 +299,7 @@ export function getDemoStore(): DemoStore {
     image_url: l.image_url ?? null,
     active: true,
     is_favorite: l.is_favorite,
-    set_focus_id: l.set_focus_id,
+    set_focus_id: l.set_focus_id ?? deriveSetFocusId(l.image_url),
   }));
   const legendById = new Map(legends.map((l) => [l.id, l]));
   const legendByCode = new Map(legends.map((l) => [l.code, l]));
