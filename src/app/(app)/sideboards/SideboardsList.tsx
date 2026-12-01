@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { StarIcon, StarOffIcon } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { toggleLegendFavoriteAction } from "@/lib/db/actions";
 import { LegendAvatar } from "@/components/ui/legend-avatar";
@@ -29,6 +29,26 @@ function deriveSetId(legend: LegendRow, sets: SetRow[]): string | null {
   return sets.find((s) => s.code === code)?.id ?? null;
 }
 
+function readFavoritesFromLocalStorage(): Set<string> {
+  if (typeof window === "undefined") return new Set();
+  try {
+    const raw = window.localStorage.getItem(FAVORITES_KEY);
+    if (raw) return new Set(JSON.parse(raw) as string[]);
+  } catch {
+    // silencioso
+  }
+  return new Set();
+}
+
+function writeFavoritesToLocalStorage(ids: Set<string>) {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(FAVORITES_KEY, JSON.stringify([...ids]));
+  } catch {
+    // silencioso
+  }
+}
+
 export default function SideboardsList({
   legends,
   sets,
@@ -36,57 +56,43 @@ export default function SideboardsList({
   const [search, setSearch] = useState("");
   const [selectedSetId, setSelectedSetId] = useState<string>("all");
   const [showFavorites, setShowFavorites] = useState(false);
-  const [favoriteIds, setFavoriteIds] = useState<Set<string>>(
-    () => new Set(legends.filter((l) => l.is_favorite).map((l) => l.id))
-  );
 
-  // En modo demo, los favoritos se persisten en localStorage.
-  useEffect(() => {
-    if (isSupabaseConfigured()) return;
-    try {
-      const raw = window.localStorage.getItem(FAVORITES_KEY);
-      if (raw) {
-        const ids = JSON.parse(raw) as string[];
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        setFavoriteIds(new Set(ids));
-      }
-    } catch {
-      // silencioso
-    }
-  }, []);
-
-  const persistFavorites = (ids: Set<string>) => {
+  // Inicializacion: en modo demo leemos localStorage; en modo real usamos is_favorite de DB.
+  const [favoriteIds, setFavoriteIds] = useState<Set<string>>(() => {
     if (!isSupabaseConfigured()) {
-      try {
-        window.localStorage.setItem(FAVORITES_KEY, JSON.stringify([...ids]));
-      } catch {
-        // silencioso
-      }
+      return readFavoritesFromLocalStorage();
     }
-  };
+    return new Set(legends.filter((l) => l.is_favorite).map((l) => l.id));
+  });
 
   const isFavorite = (legendId: string) => favoriteIds.has(legendId);
 
   const toggleFavorite = async (legendId: string) => {
     const currently = isFavorite(legendId);
     const next = !currently;
+
     setFavoriteIds((prev) => {
       const n = new Set(prev);
       if (next) n.add(legendId);
       else n.delete(legendId);
-      persistFavorites(n);
+      // Siempre respaldar en localStorage (modo demo y fallback si Supabase falla)
+      writeFavoritesToLocalStorage(n);
       return n;
     });
+
     if (isSupabaseConfigured()) {
-      await toggleLegendFavoriteAction(legendId, next);
+      try {
+        await toggleLegendFavoriteAction(legendId, next);
+      } catch {
+        // Si falla (p. ej. sin sesion), localStorage ya tiene el cambio.
+      }
     }
   };
 
   const filtered = legends.filter((legend) => {
     const matchesSearch = legend.name.toLowerCase().includes(search.toLowerCase());
     const legendSet = deriveSetId(legend, sets);
-    const matchesSet =
-      selectedSetId === "all" || legendSet === selectedSetId;
+    const matchesSet = selectedSetId === "all" || legendSet === selectedSetId;
     const matchesFavorite = !showFavorites || isFavorite(legend.id);
     return matchesSearch && matchesSet && matchesFavorite;
   });
