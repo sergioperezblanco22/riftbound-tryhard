@@ -1,39 +1,77 @@
 "use client";
 
 import Link from "next/link";
-import { BookOpenIcon, SearchIcon } from "lucide-react";
+import { SearchIcon, FilterIcon, StarIcon, StarOffIcon } from "lucide-react";
 import { useState } from "react";
 
 import { LegendAvatar } from "@/components/ui/legend-avatar";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import type { LegendRow } from "@/lib/db/types";
+import type { LegendRow, SetRow } from "@/lib/db/types";
 
 interface SideboardsListProps {
   legends: LegendRow[];
+  sets: SetRow[];
 }
 
 export default function SideboardsList({
   legends,
+  sets,
 }: SideboardsListProps) {
   const [search, setSearch] = useState("");
+  const [selectedSetId, setSelectedSetId] = useState<string | null>(null);
+  const [showFavorites, setShowFavorites] = useState(false);
 
-  const filtered = legends.filter((legend) =>
-    legend.name.toLowerCase().includes(search.toLowerCase())
-  );
+  const filtered = legends.filter((legend) => {
+    const matchesSearch = legend.name.toLowerCase().includes(search.toLowerCase());
+    const matchesSet = !selectedSetId || legend.set_focus_id === selectedSetId;
+    const matchesFavorite = !showFavorites || legend.is_favorite;
+    return matchesSearch && matchesSet && matchesFavorite;
+  });
+
+  const favorites = legends.filter((l) => l.is_favorite);
+  const nonFavorites = legends.filter((l) => !l.is_favorite);
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-end gap-2">
-        <Input
-          id="sideboards-search"
-          placeholder="Buscar leyenda..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="w-64"
-        />
+      <div className="flex flex-col gap-4">
+        <div className="flex items-end gap-2">
+          <Input
+            id="sideboards-search"
+            placeholder="Buscar leyenda..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="w-64"
+          />
+          <Select
+            defaultValue={sets[0]?.id ?? ""}
+            onValueChange={setSelectedSetId}
+          >
+            <SelectTrigger className="w-48">
+              <SelectValue placeholder="Filtrar por set" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="">Todos los sets</SelectItem>
+              {sets.map((set) => (
+                <SelectItem key={set.id} value={set.id}>
+                  {set.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Button
+            variant={showFavorites ? "outline" : "ghost"}
+            size="sm"
+            onClick={() => setShowFavorites(!showFavorites)}
+          >
+            {showFavorites ? <StarIcon size={16} /> : <StarOffIcon size={16} />}
+            Favoritos
+          </Button>
+        </div>
       </div>
 
       {filtered.length === 0 && (
@@ -45,38 +83,91 @@ export default function SideboardsList({
       )}
 
       {filtered.length > 0 && (
-        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {filtered.map((legend) => (
-            <Card
-              key={legend.id}
-              className="cursor-pointer group hover:border-primary/50 transition-colors h-full"
-            >
-              <CardHeader>
-                <CardTitle className="text-center text-sm font-medium mb-2">
-                  {legend.name}
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="flex flex-col items-center gap-2 p-4">
-                <Link
-                  href={`/sideboards/${legend.id}`}
-                  className="flex flex-col items-center gap-2"
-                >
-                  <div className="relative group relative">
-                    <LegendAvatar
-                      legend={{
-                        ...legend,
-                        image_url: legend.image_url ?? null,
-                      }}
-                      size="xl"
-                    />
-                  </div>
-                  <span className="text-sm text-muted-foreground truncate">
-                    {legend.title ?? legend.name}
-                  </span>
-                </Link>
-              </CardContent>
-            </Card>
-          ))}
+        <div>
+          {favorites.length > 0 && (
+            <div className="flex items-center gap-2 mb-4">
+              <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                Favoritos
+              </h2>
+            </div>
+          )}
+          <div className="grid gap-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+            {favorites.map((legend) => (
+              <Card
+                key={legend.id}
+                className="cursor-pointer group hover:border-primary/50 transition-colors h-full border-yellow-500/20"
+              >
+                <CardHeader>
+                  <CardTitle className="text-center text-sm font-medium text-yellow-500">
+                    {legend.name}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="flex flex-col items-center gap-2 p-4">
+                  <Link
+                    href={`/sideboards/${legend.id}`}
+                    className="flex flex-col items-center gap-2"
+                  >
+                    <div className="relative group relative">
+                      <LegendAvatar
+                        legend={{
+                          ...legend,
+                          image_url: legend.image_url ?? null,
+                        }}
+                        size="xl"
+                      />
+                    </div>
+                    <span className="text-sm text-muted-foreground truncate">
+                      {legend.title ?? legend.name}
+                    </span>
+                  </Link>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+          {nonFavorites.length > 0 && (
+            <>
+              {favorites.length > 0 && (
+                <div className="flex items-center gap-2 mb-4 mt-6">
+                  <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    Todas las leyendas
+                  </h2>
+                </div>
+              )}
+              <div className="grid gap-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+                {nonFavorites.map((legend) => (
+                  <Card
+                    key={legend.id}
+                    className="cursor-pointer group hover:border-primary/50 transition-colors h-full"
+                  >
+                    <CardHeader>
+                      <CardTitle className="text-center text-sm font-medium">
+                        {legend.name}
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="flex flex-col items-center gap-2 p-4">
+                      <Link
+                        href={`/sideboards/${legend.id}`}
+                        className="flex flex-col items-center gap-2"
+                      >
+                        <div className="relative group relative">
+                          <LegendAvatar
+                            legend={{
+                              ...legend,
+                              image_url: legend.image_url ?? null,
+                            }}
+                            size="xl"
+                          />
+                        </div>
+                        <span className="text-sm text-muted-foreground truncate">
+                          {legend.title ?? legend.name}
+                        </span>
+                      </Link>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            </>
+          )}
         </div>
       )}
     </div>

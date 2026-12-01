@@ -14,6 +14,7 @@
 --   0006_populate_legend_images.sql
 --   0007_matchup_sideboard_notes.sql
 --   0008_sideboard_cards.sql
+--   0009_legend_favorites.sql
 -- ===========================================================================
 
 -- >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
@@ -1245,3 +1246,20 @@ alter table public.matchup_sideboard_notes
 
 alter table public.matchup_sideboard_notes
   add column if not exists my_cards_in text;
+
+-- >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+-- 0009_legend_favorites.sql
+-- <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+
+-- =============================================================================
+-- Riftbound Competitive Tracker - Migracion 0009
+-- Leyendas favoritas y filtrado por set
+-- =============================================================================
+-- Agrega columna is_favorite a las leyendas para poder marcarlas como favoritas
+-- y que aparezcan primero en los listados.
+-- =============================================================================
+
+alter table public.legends
+  add column if not exists is_favorite boolean not null default false;
+
+create index if not exists idx_legends_is_favorite on public.legends (is_favorite desc);

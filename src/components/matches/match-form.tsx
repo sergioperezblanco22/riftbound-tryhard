@@ -130,9 +130,7 @@ export function MatchForm({
 
   // Estado del formulario (valores sueltos, solo para UI).
   const [playedAt, setPlayedAt] = useState(
-    match?.played_at
-      ? isoToLocalInput(match.played_at)
-      : new Date().toISOString().slice(0, 16)
+    match?.played_at ? match.played_at.slice(0, 10) : new Date().toISOString().slice(0, 10)
   );
   const [result, setResult] = useState<MatchResult>(match?.result ?? "win");
   const [score, setScore] = useState<string | null>(null);
@@ -396,10 +394,10 @@ export function MatchForm({
           ) : null}
 
           <div className="col-span-full">
-            <Label className="mb-1.5">Fecha y hora</Label>
+            <Label className="mb-1.5">Fecha</Label>
             <Input
               id="played_at"
-              type="datetime-local"
+              type="date"
               required
               defaultValue={playedAt}
               onChange={(e) => setPlayedAt(e.target.value)}

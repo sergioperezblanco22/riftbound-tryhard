@@ -64,6 +64,10 @@ export interface LegendRow {
   /** URL de la imagen de la leyenda/carta (opcional). */
   image_url: string | null;
   active: boolean;
+  /** Leyenda favorita para que aparezca primero en listados. */
+  is_favorite: boolean;
+  /** Set al que pertenece esta leyenda. */
+  set_focus_id: string | null;
 }
 
 export interface DeckRow {

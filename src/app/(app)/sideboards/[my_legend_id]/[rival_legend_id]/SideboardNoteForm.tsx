@@ -1,14 +1,19 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { useEffect } from "react";
 import { ArrowLeftIcon, BookOpenIcon, PencilIcon, Trash2Icon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { ConfirmButton } from "@/components/confirm-button";
 import {
@@ -75,7 +80,7 @@ export default function SideboardNoteForm({
                   disabled={pending}
                 >
                   <BookOpenIcon className="size-4" />
-                  Anadir nota
+                  Nueva nota
                 </Button>
               )}
               {hasNote && (
@@ -113,13 +118,13 @@ export default function SideboardNoteForm({
               <div className="grid gap-4 sm:grid-cols-2 mb-4">
                 <div>
                   <p className="text-xs font-medium text-muted-foreground mb-1">
-                    Cartas que quito (sideboard out)
+                    Cartas que quito
                   </p>
                   <p className="text-sm">{initialNote.my_cards_out}</p>
                 </div>
                 <div>
                   <p className="text-xs font-medium text-muted-foreground mb-1">
-                    Cartas que añado (sideboard in)
+                    Cartas que añado
                   </p>
                   <p className="text-sm">{initialNote.my_cards_in}</p>
                 </div>
