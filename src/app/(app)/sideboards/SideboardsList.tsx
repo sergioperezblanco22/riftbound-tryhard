@@ -62,14 +62,17 @@ export default function SideboardsList({
     new Set(legends.filter((l) => l.is_favorite).map((l) => l.id))
   );
 
-  // En modo demo el servidor regenera el store en cada request (is_favorite
-  // siempre false), asi que tras la hidratacion sincronizamos desde localStorage.
+  // Sincronizar favoritos desde localStorage tras la hidratacion.
+  // En modo demo el servidor regenera el store con is_favorite=false; en modo
+  // real la DB puede no tener el cambio si no hay sesion/RLS bloquea.
+  // localStorage siempre es el respaldo de verdad.
   useEffect(() => {
-    if (!isSupabaseConfigured()) {
-      const stored = readFavoritesFromLocalStorage();
-      if (stored.size > 0) {
-        setFavoriteIds(stored);
-      }
+    const stored = readFavoritesFromLocalStorage();
+    if (stored.size > 0) {
+      // Fusionar: lo que venga de DB + lo guardado en localStorage.
+      const merged = new Set(favoriteIds);
+      stored.forEach((id) => merged.add(id));
+      setFavoriteIds(merged);
     }
   }, []);
 
