@@ -66,16 +66,38 @@ export function MatchTable({
               <TableCell className="text-center">
                 <ResultBadge result={match.result} />
               </TableCell>
-              <TableCell>
-                <div className="flex flex-col">
-                  <span className="font-medium">{match.deck_name ?? "—"}</span>
-                  <span className="text-xs text-muted-foreground">
-                    {match.version_label ?? `V${match.version_number ?? "?"}`}
-                    {match.own_legend_name
-                      ? ` · ${match.own_legend_name}`
-                      : ""}
-                  </span>
-                </div>
+              <TableCell className="flex items-center gap-2">
+                {match.own_legend_id && legendById?.get(match.own_legend_id) ? (
+                  <>
+                    <div className="flex items-center gap-2">
+                      <LegendAvatar
+                        legend={legendById.get(match.own_legend_id)!}
+                        size="sm"
+                      />
+                      <div className="flex flex-col">
+                        <span className="font-medium">
+                          {match.deck_name ?? "—"}
+                        </span>
+                        <span className="text-xs text-muted-foreground">
+                          {match.version_label ?? `V${match.version_number ?? "?"}`}
+                          {match.own_legend_name
+                            ? ` · ${match.own_legend_name}`
+                            : ""}
+                        </span>
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  <div className="flex flex-col">
+                    <span className="font-medium">{match.deck_name ?? "—"}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {match.version_label ?? `V${match.version_number ?? "?"}`}
+                      {match.own_legend_name
+                        ? ` · ${match.own_legend_name}`
+                        : ""}
+                    </span>
+                  </div>
+                )}
               </TableCell>
               <TableCell className="flex items-center gap-2">
                 {match.opponent_legend_id && legendById?.get(match.opponent_legend_id) ? (

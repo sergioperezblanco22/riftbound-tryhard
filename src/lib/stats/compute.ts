@@ -78,6 +78,7 @@ export function matchupMatrix(rows: MatchEnrichedRow[], minMatches = 0): Matchup
       deck_version_id: first.deck_version_id!,
       version_label: first.version_label,
       version_number: first.version_number ?? 1,
+      own_legend_id: first.own_legend_id ?? undefined,
       own_legend_name: first.own_legend_name,
       opponent_legend_id: first.opponent_legend_id!,
       opponent_legend_name: first.opponent_legend_name ?? "Desconocida",

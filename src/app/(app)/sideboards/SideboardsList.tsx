@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { StarIcon, StarOffIcon } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { toggleLegendFavoriteAction } from "@/lib/db/actions";
 import { LegendAvatar } from "@/components/ui/legend-avatar";
@@ -57,13 +57,21 @@ export default function SideboardsList({
   const [selectedSetId, setSelectedSetId] = useState<string>("all");
   const [showFavorites, setShowFavorites] = useState(false);
 
-  // Inicializacion: en modo demo leemos localStorage; en modo real usamos is_favorite de DB.
-  const [favoriteIds, setFavoriteIds] = useState<Set<string>>(() => {
+  // Estado inicial: de los datos del servidor (is_favorite de DB o demo).
+  const [favoriteIds, setFavoriteIds] = useState<Set<string>>(() =>
+    new Set(legends.filter((l) => l.is_favorite).map((l) => l.id))
+  );
+
+  // En modo demo el servidor regenera el store en cada request (is_favorite
+  // siempre false), asi que tras la hidratacion sincronizamos desde localStorage.
+  useEffect(() => {
     if (!isSupabaseConfigured()) {
-      return readFavoritesFromLocalStorage();
+      const stored = readFavoritesFromLocalStorage();
+      if (stored.size > 0) {
+        setFavoriteIds(stored);
+      }
     }
-    return new Set(legends.filter((l) => l.is_favorite).map((l) => l.id));
-  });
+  }, []);
 
   const isFavorite = (legendId: string) => favoriteIds.has(legendId);
 
