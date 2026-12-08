@@ -109,16 +109,24 @@ export function MatchupMatrix({
             {rows.map((row) => (
               <tr key={row.key} className="border-b last:border-0">
                 <th className="sticky left-0 z-10 max-w-56 border-r bg-card px-3 py-2 text-left font-medium">
-                  <div className="flex flex-col items-center gap-1">
-                    <LegendAvatar
-                      legend={
-                        legends.find((l) => l.id === row.ownLegendId) ?? {
-                          name: row.deckName,
-                          image_url: null,
+                  <div className="flex flex-col items-center gap-1.5 pt-1 pb-2">
+                    <div className="relative">
+                      <LegendAvatar
+                        legend={
+                          legends.find((l) => l.id === row.ownLegendId) ?? {
+                            name: row.deckName,
+                            image_url: null,
+                          }
                         }
-                      }
-                      size="sm"
-                    />
+                        size="lg"
+                      />
+                      <span className="absolute -top-1 -right-1 flex h-3 w-3 items-center justify-center rounded-full bg-emerald-500 border border-background text-[0] shadow-sm">
+                        <span className="sr-only">Tu leyenda</span>
+                      </span>
+                    </div>
+                    <span className="text-[0.55rem] font-medium truncate leading-none text-muted-foreground">
+                      Tu leyenda
+                    </span>
                     <span className="text-[0.55rem] font-medium truncate leading-none">
                       {row.label}
                     </span>
@@ -161,7 +169,32 @@ export function MatchupMatrix({
                           }
                         />
                         <PopoverContent align="center">
-                          <PopoverHeader>
+                          <div className="flex items-center justify-between gap-4 px-4 py-3 border-b bg-muted/50">
+                            <div className="flex flex-col items-center gap-1">
+                              <LegendAvatar
+                                legend={
+                                  legends.find((l) => l.id === cell.own_legend_id) ?? {
+                                    name: row.deckName,
+                                    image_url: null,
+                                  }
+                                }
+                                size="lg"
+                              />
+                              <span className="text-xs font-medium text-muted-foreground truncate">
+                                {cell.own_legend_name ?? row.deckName}
+                              </span>
+                            </div>
+                            <span className="text-xs font-medium text-muted-foreground">
+                              vs
+                            </span>
+                            <div className="flex flex-col items-center gap-1">
+                              <LegendAvatar legend={legend} size="lg" />
+                              <span className="text-xs font-medium text-muted-foreground truncate">
+                                {legend.name}
+                              </span>
+                            </div>
+                          </div>
+                          <PopoverHeader className="px-4 pt-3 pb-1">
                             <PopoverTitle>
                               {row.label} vs {legend.name}
                             </PopoverTitle>
